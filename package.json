@@ -1,0 +1,46 @@
+{
+  "name": "outside-in-discovery",
+  "version": "0.1.0",
+  "description": "Evidence-backed, agent-native software discovery and repository auditing framework.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "outside-in-discovery": "dist/src/cli.js"
+  },
+  "files": [
+    "dist",
+    "content",
+    "schemas",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "pnpm run typecheck && node scripts/check-content.mjs",
+    "test": "pnpm run build && node --test dist/tests",
+    "test:unit": "pnpm run build && node --test dist/tests/unit",
+    "validate": "pnpm run lint && pnpm run test",
+    "dev": "node --enable-source-maps dist/src/cli.js",
+    "pack:check": "pnpm pack --pack-destination .outside-in-pack"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "fast-glob": "^3.3.3",
+    "ignore": "^7.0.5",
+    "marked": "^16.3.0",
+    "mermaid": "^11.12.2",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

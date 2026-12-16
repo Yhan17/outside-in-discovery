@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.outside-in-pack/
+*.tgz
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.outside-in/work/
+.outside-in/proposals/
+docs/discovery/
+!​examples/generated/docs/discovery/
