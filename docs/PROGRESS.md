@@ -1,19 +1,19 @@
 # Progress
 
-Last updated: 2026-12-16
+Last updated: 2026-12-18
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| M1 — Discovery, requirements and architecture | In progress | Research inventory and planning documents |
-| M2 — Base structure and configuration | In progress | TypeScript package, schema and defaults |
-| M3 — CLI and Cursor installation | In progress | Adapter and install contract |
-| M4 — Discovery skills and workflows | In progress | Canonical skills and progressive references |
-| M5 — Markdown and diagrams | Planned | Renderer and validators |
-| M6 — Audits and scoring | In progress | Audit registry and scoring domain |
-| M7 — Incremental update and validation | Planned | Git state and impact graph |
-| M8 — Optional HTML export | Planned | Static offline renderer |
-| M9 — Tests and examples | Planned | Automated suites and fixtures |
-| M10 — Documentation and distribution readiness | Planned | Open-source documentation and package check |
+| M1 — Discovery, requirements and architecture | Complete locally | Reference analysis, original-audit inventory, requirements, architecture, acceptance criteria and seven ADRs |
+| M2 — Base structure and configuration | Complete locally | TypeScript package, documented defaults, JSON Schema and validation tests |
+| M3 — CLI and Cursor installation | Implemented; editor smoke pending | Lifecycle CLI, SHA-256 manifest, safe update/uninstall, packaged `init`/`doctor` smoke and installer tests |
+| M4 — Discovery skills and workflows | Implemented; agent smoke pending | 18 canonical skills, shared workflows and Cursor/Codex/Claude adapters |
+| M5 — Markdown and diagrams | Implemented; visual checks pending | Markdown renderer, relative-link checks, real Mermaid parser and offline HTML renderer |
+| M6 — Audits and scoring | Implemented; reviewer validation pending | Complete audit registry, nullable weighted scoring, structured result ingestion and consolidated reports |
+| M7 — Incremental update and validation | Partial | Git/content-hash plans, trusted checkpoint, manual-region preservation and drift validation; complete impact graph and conflict proposals remain open |
+| M8 — Optional HTML export | Complete locally | Offline static report plus successful PDF export with local Windows Chrome |
+| M9 — Tests and examples | Complete locally; remote matrix pending | 47 automated tests, five controlled fixture families and a generated Node/TypeScript example |
+| M10 — Documentation and distribution readiness | Complete locally; publication withheld | Bilingual READMEs, guides, CI definition, license notices and clean tarball install smoke |
 
 ## Decisions
 
@@ -27,8 +27,17 @@ Last updated: 2026-12-16
 
 ## Known limitations
 
-- Real Cursor and Codex smoke tests require those editors/CLIs and are tracked
-  separately from automated adapter contract tests.
+- Real Cursor, Codex and Claude Code agent executions require those editors/CLIs
+  and are tracked separately from automated adapter and installation tests.
+- The configured GitHub Actions matrix has not run remotely because no target
+  repository has been authorized yet.
+- Mermaid syntax is parsed by the real Mermaid parser, but visual,
+  accessibility and responsive browser review remains pending.
+- Source-to-artifact impact tracking is conservative and does not yet persist a
+  complete semantic dependency graph or generate merge-conflict proposals.
 - External dependency freshness cannot be proven offline and must be reported
   as insufficient evidence unless a lockfile/report supplies it.
-- PDF export depends on a locally available browser and is optional.
+- PDF export depends on a locally available Chromium browser; Windows Chrome
+  was verified, while Linux and macOS execution remain pending.
+- The package has been packed and installed locally, but remains private and
+  unpublished until the user explicitly authorizes npm and GitHub publication.
