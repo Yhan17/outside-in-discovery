@@ -14,6 +14,8 @@ Semantic Versioning after the first public release.
 - Manifest-aware init, update, doctor, status, and uninstall operations.
 - Deterministic repository inventory and incremental planning.
 - Markdown seed generation, documentation validation, and static HTML export.
+- Real Mermaid syntax parsing and exclusion of generated Markdown/HTML
+  projections from subsequent repository inventories.
 - Structured audit ingestion, scorecard history, and optional browser-backed
   PDF export.
 - Canonical seven-phase methodology, audit registry, workflows, and templates.
@@ -24,5 +26,5 @@ Semantic Versioning after the first public release.
 
 - No package has been published to npm.
 - Real editor smoke tests are pending.
-- Browser-level Mermaid syntax diagnostics remain more limited than static
-  declaration checks; generated HTML is rendered in the verified PDF path.
+- Mermaid syntax is parsed before export; browser-level visual, responsive and
+  accessibility review remains pending.

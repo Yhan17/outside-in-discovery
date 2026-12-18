@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { basename, resolve } from "node:path";
+import { basename, relative, resolve } from "node:path";
 
 export interface GitResult {
   stdout: string;
@@ -41,12 +41,45 @@ export async function currentCommit(root: string): Promise<string | null> {
   return result.code === 0 ? result.stdout : null;
 }
 
+export function sanitizeRemoteIdentity(remote: string): string | null {
+  const candidate = remote.trim();
+  if (candidate.length === 0) return null;
+
+  if (/^[a-z][a-z0-9+.-]*:\/\//iu.test(candidate)) {
+    try {
+      const parsed = new URL(candidate);
+      if (!new Set(["http:", "https:", "ssh:", "git:"]).has(parsed.protocol)) return null;
+      parsed.username = "";
+      parsed.password = "";
+      parsed.search = "";
+      parsed.hash = "";
+      return parsed.toString();
+    } catch {
+      return null;
+    }
+  }
+
+  if (/^[a-z]:[\\/]/iu.test(candidate) || candidate.startsWith("\\\\")) return null;
+  const scpLike = /^(?:[^@/\s]+@)?([^:/\s]+):([^?#]+)(?:[?#].*)?$/u.exec(candidate);
+  return scpLike?.[1] && scpLike[2] ? `${scpLike[1]}:${scpLike[2]}` : null;
+}
+
+function localRepositoryIdentity(root: string, topLevel?: string): string {
+  const absoluteRoot = resolve(root);
+  if (!topLevel) return `local:${basename(absoluteRoot)}`;
+  const absoluteTop = resolve(topLevel);
+  const nested = relative(absoluteTop, absoluteRoot).replace(/\\/gu, "/");
+  if (nested.length === 0 || nested.startsWith("..")) return `local:${basename(absoluteTop)}`;
+  return `local:${basename(absoluteTop)}/${nested}`;
+}
+
 export async function repositoryIdentity(root: string): Promise<string> {
-  if (!(await isGitRepository(root))) return basename(resolve(root));
+  if (!(await isGitRepository(root))) return localRepositoryIdentity(root);
   const remote = await runGit(root, ["config", "--get", "remote.origin.url"]);
-  if (remote.code === 0 && remote.stdout.length > 0) return remote.stdout;
+  const sanitizedRemote = remote.code === 0 ? sanitizeRemoteIdentity(remote.stdout) : null;
+  if (sanitizedRemote) return sanitizedRemote;
   const top = await runGit(root, ["rev-parse", "--show-toplevel"]);
-  return top.code === 0 ? top.stdout : basename(resolve(root));
+  return localRepositoryIdentity(root, top.code === 0 ? top.stdout : undefined);
 }
 
 export async function changedFiles(root: string, baseCommit: string): Promise<string[]> {

@@ -12,7 +12,7 @@ Last updated: 2026-12-18
 | M6 — Audits and scoring | Implemented; reviewer validation pending | Complete audit registry, nullable weighted scoring, structured result ingestion and consolidated reports |
 | M7 — Incremental update and validation | Partial | Git/content-hash plans, trusted checkpoint, manual-region preservation and drift validation; complete impact graph and conflict proposals remain open |
 | M8 — Optional HTML export | Complete locally | Offline static report plus successful PDF export with local Windows Chrome |
-| M9 — Tests and examples | Complete locally; remote matrix pending | 47 automated tests, five controlled fixture families and a generated Node/TypeScript example |
+| M9 — Tests and examples | Complete locally; remote matrix pending | 50 automated tests, five controlled fixture families and a generated Node/TypeScript example |
 | M10 — Documentation and distribution readiness | Complete locally; publication withheld | Bilingual READMEs, guides, CI definition, license notices and clean tarball install smoke |
 
 ## Decisions
