@@ -25,7 +25,9 @@ describe("Markdown seed documentation", () => {
     const output = await mkdtemp(join(tmpdir(), "outside-in-markdown-"));
     const first = await generateSeedDocumentation(output, config, inventory);
     assert.ok(first.created.includes("README.md"));
-    assert.match(await readFile(join(output, "overview.md"), "utf8"), /Evidence baseline: `abc123`/u);
+    const overview = await readFile(join(output, "overview.md"), "utf8");
+    assert.match(overview, /Evidence baseline: `abc123`/u);
+    assert.doesNotMatch(overview, /[ \t]+$/mu);
 
     await writeFile(join(output, "overview.md"), "manual content\n");
     const second = await generateSeedDocumentation(output, config, inventory);
