@@ -2,6 +2,7 @@
 import { access, copyFile, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { loadConfig, ConfigError, findPackageRoot, resolveOutputDirectory } from "./config/load.js";
+import type { OutsideInConfig } from "./config/types.js";
 import { parseArguments, optionAgent, optionBoolean, optionString } from "./cli/args.js";
 import { configDigest, createAnalysisState, loadAnalysisState, planIncrementalAnalysis, saveAnalysisState } from "./incremental/state.js";
 import {
@@ -92,6 +93,10 @@ function summarizeIssues(issues: ValidationIssue[]): string {
   return issues.map((issue) => `${issue.severity.toUpperCase()} ${issue.code} ${issue.path}: ${issue.message}`).join("\n");
 }
 
+function repositoryAnalysisIgnores(config: OutsideInConfig): string[] {
+  return [...config.ignore, config.output.directory, `${config.output.directory}-html`];
+}
+
 async function main(): Promise<number> {
   const args = parseArguments(process.argv.slice(2));
   const root = resolve(optionString(args, "root", process.cwd()) ?? process.cwd());
@@ -145,7 +150,7 @@ async function main(): Promise<number> {
     }
     case "discover": {
       const loaded = await loadConfig(root, configFile);
-      const inventory = await scanRepository(root, [...loaded.config.ignore, loaded.config.output.directory]);
+      const inventory = await scanRepository(root, repositoryAnalysisIgnores(loaded.config));
       const output = resolveOutputDirectory(root, loaded.config);
       if (!dryRun) {
         await writeJson(join(root, ".outside-in", "inventory.json"), inventory);
@@ -160,7 +165,7 @@ async function main(): Promise<number> {
     }
     case "sync": {
       const loaded = await loadConfig(root, configFile);
-      const inventory = await scanRepository(root, [...loaded.config.ignore, loaded.config.output.directory]);
+      const inventory = await scanRepository(root, repositoryAnalysisIgnores(loaded.config));
       const previous = await loadAnalysisState(root);
       const plan = planIncrementalAnalysis(previous, inventory, configDigest(loaded.config));
       if (!dryRun) {
@@ -172,7 +177,7 @@ async function main(): Promise<number> {
     }
     case "checkpoint": {
       const loaded = await loadConfig(root, configFile);
-      const inventory = await scanRepository(root, [...loaded.config.ignore, loaded.config.output.directory]);
+      const inventory = await scanRepository(root, repositoryAnalysisIgnores(loaded.config));
       const state = createAnalysisState(inventory, configDigest(loaded.config), VERSION, await loadAnalysisState(root));
       if (!dryRun) await saveAnalysisState(root, state);
       print({ command: "checkpoint", commit: state.headCommit, files: Object.keys(state.files).length, dryRun }, json);

@@ -42,6 +42,7 @@ describe("CLI lifecycle", () => {
 
     const discover = await runCli(["discover", "--root", root, "--json"]);
     assert.equal(discover.code, 0, discover.stderr);
+    const initialInventory = JSON.parse(discover.stdout) as { inventory: { fileCount: number } };
     await access(join(root, "docs", "discovery", "overview.md"));
 
     const validate = await runCli(["validate", "--root", root, "--agent", "cursor", "--json"]);
@@ -50,6 +51,11 @@ describe("CLI lifecycle", () => {
     const exportResult = await runCli(["export", "--root", root, "--json"]);
     assert.equal(exportResult.code, 0, exportResult.stderr);
     await access(join(root, "docs", "discovery-html", "print.html"));
+
+    const rediscover = await runCli(["discover", "--root", root, "--overwrite", "--json"]);
+    assert.equal(rediscover.code, 0, rediscover.stderr);
+    const repeatedInventory = JSON.parse(rediscover.stdout) as { inventory: { fileCount: number } };
+    assert.equal(repeatedInventory.inventory.fileCount, initialInventory.inventory.fileCount, "generated HTML must not feed back into repository analysis");
 
     const uninstall = await runCli(["uninstall", "--root", root, "--agent", "cursor", "--json"]);
     assert.equal(uninstall.code, 0, uninstall.stderr);
