@@ -1,0 +1,5 @@
+{
+  "name": "outside-in-fixture-monorepo",
+  "private": true,
+  "workspaces": ["apps/*", "services/*"]
+}
