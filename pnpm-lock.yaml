@@ -34,12 +34,6 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  work/pack-smoke-online:
-    dependencies:
-      outside-in-discovery:
-        specifier: file:C:/Users/yhann/Documents/Codex/2026-12-16/projeto-outside-in-discovery-framework-atue/outputs/outside-in-discovery/.outside-in-pack/outside-in-discovery-0.1.0.tgz
-        version: file:.outside-in-pack/outside-in-discovery-0.1.0.tgz
-
 packages:
 
   '@antfu/install-pkg@2.1.0':
@@ -457,12 +451,6 @@ packages:
   micromatch@4.0.8:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
     engines: {node: '>=8.6'}
-
-  outside-in-discovery@file:.outside-in-pack/outside-in-discovery-0.1.0.tgz:
-    resolution: {integrity: sha512-NofkGZIQI8e2BvjlICXLqY0FkPNNIP+mAxzyGlz9WHMSq7zuzNMEVm5pHOn+U5+YFYytBBPJ2gxsonfPgYUEcA==, tarball: file:.outside-in-pack/outside-in-discovery-0.1.0.tgz}
-    version: 0.1.0
-    engines: {node: '>=22'}
-    hasBin: true
 
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
@@ -1024,15 +1012,6 @@ snapshots:
     dependencies:
       braces: 3.0.3
       picomatch: 2.3.2
-
-  outside-in-discovery@file:.outside-in-pack/outside-in-discovery-0.1.0.tgz:
-    dependencies:
-      ajv: 8.20.0
-      fast-glob: 3.3.3
-      ignore: 7.0.18
-      marked: 16.4.2
-      mermaid: 11.17.2
-      yaml: 2.9.1
 
   package-manager-detector@1.10.0: {}
 
