@@ -1,0 +1,584 @@
+version: 1
+
+provenance:
+  methodology: original outside-in formulation
+  informed_by:
+    - name: Outside-In Code Review
+      url: https://github.com/ythirion/outside-in-code-review-skill
+      license: MIT
+      note: Coverage areas and investigation order were inventoried; wording and data model are original.
+    - name: Samman Coaching code-smell catalog
+      url: https://www.sammancoaching.org/reference/code_smells/index.html
+      license: CC-BY-SA-4.0
+      note: Names are standard vocabulary; descriptions below are not copied from the source catalog.
+
+statuses:
+  - evaluated
+  - partially_evaluated
+  - not_applicable
+  - not_identified
+  - insufficient_evidence
+
+confidence_levels:
+  - low
+  - medium
+  - high
+
+priorities:
+  - critical
+  - high
+  - medium
+  - low
+
+effort_levels:
+  - small
+  - medium
+  - large
+  - unknown
+
+scoring:
+  range: [0, 100]
+  criterion_formula: "earned_points / possible_points * 100"
+  category_formula: "sum(criterion_score * criterion_weight) / sum(applicable_criterion_weight)"
+  overall_formula: "sum(primary_category_score * configured_weight) / sum(scored_primary_category_weight)"
+  grade_bands:
+    A: [90, 100]
+    B: [80, 89.99]
+    C: [70, 79.99]
+    D: [60, 69.99]
+    E: [50, 59.99]
+    F: [0, 49.99]
+  exclusions:
+    - not_applicable
+    - not_identified
+    - insufficient_evidence
+  rules:
+    - Never convert missing or insufficient evidence into zero.
+    - Keep measured values separate from agent judgments.
+    - Report score coverage and confidence with every score and grade.
+    - Supporting lenses receive their own result but do not enter the overall score twice.
+
+auditors:
+  - id: documentation
+    title: Documentation
+    score_role: primary
+    rollup: documentation
+    applicability: all repositories
+    criteria:
+      - { id: readme_presence_quality, mode: qualitative, weight: 1 }
+      - { id: currency_and_ownership, mode: qualitative, weight: 1 }
+      - { id: installation_guide, mode: qualitative, weight: 1 }
+      - { id: contribution_guide, mode: qualitative, weight: 1 }
+      - { id: api_documentation, mode: qualitative, weight: 1 }
+      - { id: architecture_documentation, mode: qualitative, weight: 1 }
+      - { id: onboarding_path, mode: qualitative, weight: 1 }
+      - { id: documented_configuration_and_services, mode: qualitative, weight: 1 }
+      - { id: documentation_implementation_divergence, mode: qualitative, weight: 2 }
+    legacy_signals:
+      critical:
+        - No meaningful README can be found.
+        - Documented setup cannot be completed from the repository evidence.
+      warning:
+        - Architecture decisions are absent or undiscoverable.
+        - A prerequisite required by code or build files is undocumented.
+      positive:
+        - The documented setup is complete and verified end to end.
+
+  - id: ci_cd
+    title: CI/CD pipeline lens
+    score_role: supporting
+    rollup: devops
+    applicability: repositories expected to build, test or release software
+    criteria:
+      - { id: pipeline_presence, mode: objective, weight: 1 }
+      - { id: build_test_lint_stages, mode: qualitative, weight: 1 }
+      - { id: pull_request_execution, mode: objective, weight: 1 }
+      - { id: quality_gates, mode: qualitative, weight: 1 }
+      - { id: deployment_and_release_automation, mode: qualitative, weight: 1 }
+      - { id: feedback_duration, mode: objective, weight: 1 }
+    legacy_signals:
+      critical:
+        - No active validation pipeline is present.
+        - The pipeline cannot block changes when its own checks fail.
+      warning:
+        - No measurable quality threshold is enforced.
+        - Pull requests are not validated by the pipeline.
+      positive:
+        - Pull requests are gated by relevant automated checks.
+
+  - id: git_history
+    title: Git history and ownership lens
+    score_role: supporting
+    rollup: developer_experience
+    applicability: Git repositories with usable history
+    criteria:
+      - { id: maintenance_recency, mode: objective, weight: 1 }
+      - { id: contributor_distribution, mode: objective, weight: 1 }
+      - { id: ownership_concentration, mode: objective, weight: 1 }
+      - { id: change_frequency, mode: objective, weight: 1 }
+      - { id: commit_message_quality, mode: qualitative, weight: 1 }
+      - { id: churn_and_abandoned_work, mode: qualitative, weight: 1 }
+    legacy_signals:
+      critical:
+        - A substantial codebase has effectively one contributor.
+        - No repository activity is visible for at least six months.
+      warning:
+        - One file appears in more than one fifth of commits.
+        - Many commit messages provide no useful change context.
+      positive:
+        - Contribution and ownership are distributed and commit intent is clear.
+
+  - id: build
+    title: Build and compilation lens
+    score_role: supporting
+    rollup: developer_experience
+    applicability: repositories with a build or packaging lifecycle
+    criteria:
+      - { id: documented_clean_build, mode: objective, weight: 2 }
+      - { id: reproducibility, mode: qualitative, weight: 2 }
+      - { id: hidden_prerequisites, mode: qualitative, weight: 1 }
+      - { id: build_duration, mode: objective, weight: 1 }
+      - { id: local_environment_automation, mode: qualitative, weight: 1 }
+    legacy_signals:
+      critical:
+        - A clean build following documented steps fails.
+        - Required environment variables or services are undisclosed.
+      warning:
+        - The build needs an undocumented workaround.
+        - No reproducible development environment is supplied where one is useful.
+      positive:
+        - The documented clean build is reproducible and completes in under two minutes.
+
+  - id: compilation_warnings
+    title: Build warning lens
+    score_role: supporting
+    rollup: code_quality
+    applicability: builds that emit diagnostics or repository reports
+    criteria:
+      - { id: warning_count_and_trend, mode: objective, weight: 1 }
+      - { id: deprecated_api_usage, mode: qualitative, weight: 1 }
+      - { id: unsupported_platforms, mode: qualitative, weight: 1 }
+      - { id: security_diagnostics, mode: qualitative, weight: 2 }
+      - { id: suppressed_or_ignored_warnings, mode: objective, weight: 1 }
+    legacy_signals:
+      critical:
+        - Core code relies on APIs multiple major generations behind.
+        - Build output contains a security advisory or vulnerability diagnostic.
+      warning:
+        - Large volumes of diagnostics are suppressed or routinely ignored.
+        - Deprecated framework behavior is widespread.
+      positive:
+        - A verified build completes without warnings.
+
+  - id: code_structure
+    title: Code structure lens
+    score_role: supporting
+    rollup: architecture
+    applicability: repositories containing implementation code
+    criteria:
+      - { id: recognizable_boundaries, mode: qualitative, weight: 2 }
+      - { id: domain_infrastructure_separation, mode: qualitative, weight: 2 }
+      - { id: folder_and_module_cohesion, mode: qualitative, weight: 1 }
+      - { id: naming_consistency, mode: qualitative, weight: 1 }
+      - { id: entry_point_clarity, mode: qualitative, weight: 1 }
+    legacy_signals:
+      critical:
+        - No coherent responsibility boundaries can be established.
+        - Core business behavior is directly entangled with infrastructure concerns.
+      warning:
+        - Module naming conventions conflict across the repository.
+        - A flat area contains an unbounded number of unrelated files.
+      positive:
+        - Modules have clear names, responsibilities and boundaries.
+
+  - id: dependencies
+    title: Dependencies and maintenance
+    score_role: primary
+    rollup: dependencies
+    applicability: repositories declaring or vendoring dependencies
+    criteria:
+      - { id: direct_inventory, mode: objective, weight: 1 }
+      - { id: transitive_inventory, mode: objective, weight: 1 }
+      - { id: apparently_unused_dependencies, mode: qualitative, weight: 1 }
+      - { id: duplicate_capabilities, mode: qualitative, weight: 1 }
+      - { id: pinning_and_lockfiles, mode: qualitative, weight: 1 }
+      - { id: update_strategy, mode: qualitative, weight: 1 }
+      - { id: compatibility, mode: qualitative, weight: 1 }
+      - { id: licenses, mode: objective, weight: 2 }
+      - { id: maintenance_status, mode: external_or_report, weight: 2 }
+      - { id: vulnerability_reports, mode: external_or_report, weight: 2 }
+    legacy_signals:
+      critical:
+        - Evidence proves reliance on an abandoned package.
+        - A security-sensitive package has a repository-provided or explicitly verified advisory.
+      warning:
+        - Several libraries serve the same purpose.
+        - Transitive resolution is not reproducible.
+      positive:
+        - Dependencies are scoped, reproducible and demonstrably maintained.
+
+  - id: dependency_freshness
+    title: Dependency freshness lens
+    score_role: supporting
+    rollup: dependencies
+    applicability: dependency versions can be compared with a trusted local or enabled external source
+    criteria:
+      - { id: total_version_lag, mode: objective, weight: 1, unit: libyears_or_ecosystem_equivalent }
+      - { id: security_sensitive_lag, mode: objective, weight: 2 }
+      - { id: selective_maintenance_pattern, mode: qualitative, weight: 1 }
+    legacy_signals:
+      critical:
+        - Verified cumulative lag exceeds ten libyears or an equivalent configured threshold.
+        - A security-sensitive dependency is verified as outdated.
+      warning:
+        - A subset is current while most declared dependencies are neglected.
+      positive:
+        - Verified lag is below two libyears and security-sensitive packages are current.
+    evidence_note: Without a trusted version source, status is insufficient_evidence and no lag is invented.
+
+  - id: quality_metrics
+    title: Objective quality metrics lens
+    score_role: supporting
+    rollup: code_quality
+    applicability: existing or safely executable measurement tooling is available
+    criteria:
+      - { id: code_coverage, mode: objective, weight: 1, target: 80 }
+      - { id: mutation_score, mode: objective, weight: 1, target: 75 }
+      - { id: duplication, mode: objective, weight: 1, target_max: 5 }
+      - { id: cyclomatic_complexity, mode: objective, weight: 1, target_max: 10 }
+    legacy_signals:
+      critical:
+        - Measured coverage is below forty percent.
+        - Measured mutation score is below fifty percent.
+        - A measured core function has cyclomatic complexity above ten.
+      warning:
+        - Coverage appears high while mutation effectiveness remains low.
+        - Measured duplication exceeds five percent.
+      positive:
+        - Coverage exceeds eighty percent, mutation exceeds seventy-five percent and complexity is controlled.
+    evidence_note: Missing measurement tools or reports produce insufficient_evidence, never an estimated number.
+
+  - id: hotspots
+    title: Behavioral hotspot lens
+    score_role: supporting
+    rollup: code_quality
+    applicability: usable Git history and a complexity signal are both available
+    criteria:
+      - { id: complexity_change_frequency_correlation, mode: objective, weight: 2 }
+      - { id: hotspot_test_protection, mode: qualitative, weight: 1 }
+      - { id: knowledge_islands, mode: objective, weight: 1 }
+      - { id: module_concentration, mode: qualitative, weight: 1 }
+    legacy_signals:
+      critical:
+        - One file occurs in more than thirty percent of repository changes.
+        - A high-risk hotspot is owned almost entirely by one contributor.
+      warning:
+        - A hotspot has no identifiable tests.
+        - Several hotspots cluster in one responsibility area.
+      positive:
+        - Change risk and knowledge are distributed across tested modules.
+
+  - id: accessibility
+    title: Accessibility
+    score_role: primary
+    rollup: accessibility
+    applicability: repositories with a user-facing interface
+    criteria:
+      - { id: document_language, mode: qualitative, weight: 1 }
+      - { id: semantic_structure_and_landmarks, mode: qualitative, weight: 1 }
+      - { id: non_text_alternatives, mode: qualitative, weight: 2 }
+      - { id: captions_and_transcripts, mode: qualitative, weight: 1 }
+      - { id: color_and_static_contrast_signals, mode: qualitative, weight: 1 }
+      - { id: keyboard_access_and_traps, mode: qualitative, weight: 2 }
+      - { id: focus_order_and_visibility, mode: qualitative, weight: 1 }
+      - { id: headings_title_and_bypass, mode: qualitative, weight: 1 }
+      - { id: form_labels_errors_and_required_state, mode: qualitative, weight: 2 }
+      - { id: aria_validity_and_live_updates, mode: qualitative, weight: 1 }
+      - { id: manual_assistive_technology_validation, mode: manual, weight: 1 }
+    standards:
+      french_audience: RGAA 4.1
+      default: WCAG 2.1 AA
+    legacy_signals:
+      critical:
+        - The primary document language is absent.
+        - A custom interactive element cannot be operated from a keyboard.
+        - An informative image lacks a text alternative.
+      warning:
+        - A form control lacks an accessible name.
+        - ARIA conflicts with native semantics.
+        - Repeated navigation cannot be bypassed.
+      positive:
+        - Semantic elements, alternatives and keyboard paths are consistently present.
+
+  - id: eco_design
+    title: Original eco-design lens
+    score_role: supporting
+    rollup: sustainability
+    applicability: digital services with compute, network, storage or user-facing assets
+    criteria:
+      - { id: unused_features_and_dependencies, mode: qualitative, weight: 1 }
+      - { id: image_video_font_efficiency, mode: qualitative, weight: 1 }
+      - { id: bundle_and_tree_shaking, mode: qualitative, weight: 1 }
+      - { id: polling_and_render_cost, mode: qualitative, weight: 1 }
+      - { id: query_batching_and_pagination, mode: qualitative, weight: 2 }
+      - { id: caching_compression_and_transfer, mode: qualitative, weight: 1 }
+      - { id: event_driven_and_idle_resources, mode: qualitative, weight: 1 }
+      - { id: logging_volume_and_retention, mode: qualitative, weight: 1 }
+    standards:
+      french_audience: RGESN 2024
+      default: WSG 1.0 and general GreenIT practices
+    legacy_signals:
+      critical:
+        - Media or continuous animation starts without meaningful user control.
+        - A complete styling framework is shipped without an elimination strategy.
+        - A growing collection endpoint has no observable bound or pagination.
+      warning:
+        - Images avoid modern efficient formats without a documented constraint.
+        - Static resources have no observable caching policy.
+        - Polling is used where an event mechanism is already available.
+        - More than one fifth of production dependencies are demonstrably unused.
+      positive:
+        - Assets, transfers, computation and dependencies are demonstrably lean.
+
+  - id: architecture
+    title: Architecture
+    score_role: primary
+    rollup: architecture
+    applicability: all software repositories
+    criteria:
+      - { id: responsibility_separation, mode: qualitative, weight: 2 }
+      - { id: coupling, mode: qualitative, weight: 1 }
+      - { id: cohesion, mode: qualitative, weight: 1 }
+      - { id: circular_dependencies, mode: objective_or_qualitative, weight: 2 }
+      - { id: boundary_violations, mode: qualitative, weight: 2 }
+      - { id: accidental_complexity, mode: qualitative, weight: 1 }
+      - { id: oversized_responsibilities, mode: qualitative, weight: 1 }
+      - { id: pattern_fit, mode: qualitative, weight: 1 }
+      - { id: synchronous_and_asynchronous_communication, mode: qualitative, weight: 1 }
+      - { id: event_architecture, mode: qualitative, weight: 1 }
+      - { id: infrastructure_and_persistence_boundaries, mode: qualitative, weight: 1 }
+      - { id: recorded_decisions_and_quality_goals, mode: qualitative, weight: 1 }
+
+  - id: code_quality
+    title: Code quality
+    score_role: primary
+    rollup: code_quality
+    applicability: implementation code is in scope
+    criteria:
+      - { id: named_code_smells, mode: qualitative, weight: 2 }
+      - { id: solid, mode: qualitative, weight: 1 }
+      - { id: dry, mode: qualitative, weight: 1 }
+      - { id: kiss, mode: qualitative, weight: 1 }
+      - { id: yagni, mode: qualitative, weight: 1 }
+      - { id: cyclomatic_complexity_when_measured, mode: objective, weight: 1 }
+      - { id: duplication, mode: objective_or_qualitative, weight: 1 }
+      - { id: dead_code, mode: qualitative, weight: 1 }
+      - { id: naming, mode: qualitative, weight: 1 }
+      - { id: exception_handling, mode: qualitative, weight: 1 }
+      - { id: maintainability, mode: qualitative, weight: 1 }
+      - { id: technical_debt, mode: qualitative, weight: 1 }
+    smell_catalog:
+      readability_naming:
+        - mysterious_name
+        - explanatory_comment_substituting_for_clear_code
+        - unnamed_paragraph_of_code
+      size_complexity:
+        - long_function
+        - large_class
+        - long_parameter_list
+        - deep_nesting
+        - bumpy_road
+        - imperative_loop_where_pipeline_is_clearer
+        - variable_with_long_scope
+      coupling_cohesion:
+        - feature_envy
+        - insider_trading
+        - message_chain
+        - middle_man
+        - divergent_change
+        - shotgun_surgery
+        - alternative_classes_with_inconsistent_interfaces
+      data_modeling:
+        - data_class
+        - data_clump
+        - primitive_obsession
+        - global_data
+        - mutable_data
+        - temporary_field
+        - refused_bequest
+        - speculative_generality
+        - duplicated_code
+        - repeated_switch
+        - lazy_element
+    finding_protocol:
+      - Name the recognized smell before explaining it.
+      - Cite the exact location and describe impact in repository context.
+      - Recommend a language-appropriate refactoring without rewriting the system.
+
+  - id: testing
+    title: Testing
+    score_role: primary
+    rollup: testing
+    applicability: software behavior can or should be verified
+    criteria:
+      - { id: unit_tests, mode: qualitative, weight: 1 }
+      - { id: integration_tests, mode: qualitative, weight: 1 }
+      - { id: contract_tests, mode: qualitative, weight: 1 }
+      - { id: end_to_end_tests, mode: qualitative, weight: 1 }
+      - { id: measured_coverage, mode: objective, weight: 1 }
+      - { id: business_rule_coverage, mode: qualitative, weight: 2 }
+      - { id: assertion_quality, mode: qualitative, weight: 1 }
+      - { id: excessive_mocking, mode: qualitative, weight: 1 }
+      - { id: failure_scenarios, mode: qualitative, weight: 2 }
+      - { id: test_gaps, mode: qualitative, weight: 1 }
+      - { id: determinism_and_isolation, mode: qualitative, weight: 1 }
+
+  - id: security
+    title: Defensive security
+    score_role: primary
+    rollup: security
+    applicability: all repositories; only relevant criteria are scored
+    constraints:
+      - Defensive source and configuration review only.
+      - No exploitation, intrusive probing, credential extraction or secret disclosure.
+    criteria:
+      - { id: secure_development_practices, mode: qualitative, weight: 1 }
+      - { id: dependency_governance, mode: qualitative, weight: 1 }
+      - { id: configuration_and_secret_management, mode: qualitative, weight: 2 }
+      - { id: documented_authentication, mode: qualitative, weight: 1 }
+      - { id: documented_authorization, mode: qualitative, weight: 2 }
+      - { id: sensitive_data_protection, mode: qualitative, weight: 2 }
+      - { id: safe_logging, mode: qualitative, weight: 1 }
+      - { id: ci_cd_security_controls, mode: qualitative, weight: 1 }
+      - { id: existing_defensive_reports, mode: objective_or_qualitative, weight: 1 }
+      - { id: hardening_opportunities, mode: qualitative, weight: 1 }
+      - { id: input_validation_and_output_encoding, mode: qualitative, weight: 1 }
+      - { id: least_privilege_and_boundary_checks, mode: qualitative, weight: 2 }
+
+  - id: performance
+    title: Performance
+    score_role: primary
+    rollup: performance
+    applicability: code paths with resource or latency implications
+    criteria:
+      - { id: potentially_expensive_operations, mode: qualitative, weight: 1 }
+      - { id: measured_resource_use, mode: objective, weight: 2 }
+      - { id: cache_strategy, mode: qualitative, weight: 1 }
+      - { id: pagination_and_bounding, mode: qualitative, weight: 2 }
+      - { id: asynchronous_processing, mode: qualitative, weight: 1 }
+      - { id: repeated_queries, mode: qualitative, weight: 2 }
+      - { id: batch_processing, mode: qualitative, weight: 1 }
+      - { id: measured_bottlenecks, mode: objective, weight: 2 }
+    evidence_note: Potential cost and measured bottleneck are separate finding types.
+
+  - id: database
+    title: Database and data governance
+    score_role: primary
+    rollup: database
+    applicability: repositories with persistence or managed data
+    criteria:
+      - { id: data_modeling, mode: qualitative, weight: 1 }
+      - { id: relationships_and_constraints, mode: qualitative, weight: 1 }
+      - { id: persistence_strategy, mode: qualitative, weight: 1 }
+      - { id: migrations, mode: qualitative, weight: 2 }
+      - { id: transactions, mode: qualitative, weight: 2 }
+      - { id: consistency_model, mode: qualitative, weight: 1 }
+      - { id: indexing_strategy, mode: qualitative, weight: 1 }
+      - { id: data_governance, mode: qualitative, weight: 1 }
+      - { id: documented_backup_and_recovery, mode: qualitative, weight: 2 }
+      - { id: retention_and_lifecycle, mode: qualitative, weight: 1 }
+
+  - id: resilience
+    title: Resilience
+    score_role: primary
+    rollup: resilience
+    applicability: systems with remote calls, asynchronous work or recoverable state
+    criteria:
+      - { id: timeouts, mode: qualitative, weight: 2 }
+      - { id: retries_and_backoff, mode: qualitative, weight: 1 }
+      - { id: circuit_breakers, mode: qualitative, weight: 1 }
+      - { id: fallbacks, mode: qualitative, weight: 1 }
+      - { id: dead_letter_handling, mode: qualitative, weight: 1 }
+      - { id: idempotency, mode: qualitative, weight: 2 }
+      - { id: failure_handling, mode: qualitative, weight: 2 }
+      - { id: eventual_consistency, mode: qualitative, weight: 1 }
+      - { id: processing_recovery, mode: qualitative, weight: 2 }
+      - { id: overload_and_backpressure, mode: qualitative, weight: 1 }
+
+  - id: observability
+    title: Observability
+    score_role: primary
+    rollup: observability
+    applicability: running applications and services
+    criteria:
+      - { id: structured_logs, mode: qualitative, weight: 1 }
+      - { id: metrics, mode: qualitative, weight: 1 }
+      - { id: distributed_tracing, mode: qualitative, weight: 1 }
+      - { id: correlation_id, mode: qualitative, weight: 1 }
+      - { id: health_checks, mode: qualitative, weight: 1 }
+      - { id: alerts, mode: qualitative, weight: 1 }
+      - { id: dashboards, mode: qualitative, weight: 1 }
+      - { id: documented_sli_slo_sla, mode: qualitative, weight: 2 }
+      - { id: sensitive_data_redaction, mode: qualitative, weight: 2 }
+
+  - id: devops
+    title: DevOps and infrastructure
+    score_role: primary
+    rollup: devops
+    applicability: repositories that build, deploy or operate software
+    criteria:
+      - { id: pipelines, mode: qualitative, weight: 2 }
+      - { id: containers, mode: qualitative, weight: 1 }
+      - { id: orchestration, mode: qualitative, weight: 1 }
+      - { id: infrastructure_as_code, mode: qualitative, weight: 1 }
+      - { id: deployment_strategy, mode: qualitative, weight: 2 }
+      - { id: rollback, mode: qualitative, weight: 2 }
+      - { id: versioning, mode: qualitative, weight: 1 }
+      - { id: environment_management, mode: qualitative, weight: 1 }
+      - { id: reproducible_builds, mode: qualitative, weight: 2 }
+      - { id: supply_chain_provenance, mode: qualitative, weight: 1 }
+
+  - id: developer_experience
+    title: Developer experience
+    score_role: primary
+    rollup: developer_experience
+    applicability: repositories maintained by engineers
+    criteria:
+      - { id: local_setup, mode: qualitative, weight: 2 }
+      - { id: development_tooling, mode: qualitative, weight: 1 }
+      - { id: conventions, mode: qualitative, weight: 1 }
+      - { id: automation, mode: qualitative, weight: 1 }
+      - { id: measured_onboarding_time, mode: objective, weight: 1 }
+      - { id: actionable_errors, mode: qualitative, weight: 1 }
+      - { id: contribution_friction, mode: qualitative, weight: 2 }
+      - { id: feedback_loop_duration, mode: objective, weight: 1 }
+      - { id: cross_platform_support, mode: qualitative, weight: 1 }
+
+  - id: sustainability
+    title: Sustainability and efficient design
+    score_role: primary
+    rollup: sustainability
+    applicability: software consuming compute, network or storage resources
+    criteria:
+      - { id: efficient_resource_use, mode: qualitative, weight: 2 }
+      - { id: unnecessary_processing, mode: qualitative, weight: 1 }
+      - { id: excessive_data_transfer, mode: qualitative, weight: 1 }
+      - { id: storage_strategy, mode: qualitative, weight: 1 }
+      - { id: computational_waste_reduction, mode: qualitative, weight: 1 }
+      - { id: lifecycle_and_retention, mode: qualitative, weight: 1 }
+      - { id: measured_environmental_or_resource_signal, mode: objective, weight: 1 }
+
+  - id: business
+    title: Domain and business
+    score_role: primary
+    rollup: business
+    applicability: repositories implementing domain behavior
+    criteria:
+      - { id: business_rule_clarity, mode: qualitative, weight: 2 }
+      - { id: duplicated_rules, mode: qualitative, weight: 1 }
+      - { id: functional_inconsistencies, mode: qualitative, weight: 2 }
+      - { id: domain_infrastructure_separation, mode: qualitative, weight: 1 }
+      - { id: feature_traceability, mode: qualitative, weight: 2 }
+      - { id: technical_business_vocabulary_alignment, mode: qualitative, weight: 1 }
+      - { id: preconditions_postconditions_and_failures, mode: qualitative, weight: 1 }
+      - { id: domain_glossary, mode: qualitative, weight: 1 }

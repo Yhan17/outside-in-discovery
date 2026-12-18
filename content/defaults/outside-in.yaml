@@ -1,0 +1,149 @@
+version: 1
+
+project:
+  name: auto
+  language: pt-BR
+  audience: technical
+
+output:
+  directory: docs/discovery
+  format: markdown
+  layout: modular
+  html: false
+  pdf: false
+
+documentation:
+  overview: true
+  architecture: true
+  features: true
+  business_rules: true
+  integrations: true
+  events: true
+  database: true
+  infrastructure: true
+  onboarding: true
+  backlog: true
+  glossary: true
+  recommendations: true
+
+diagrams:
+  engine: mermaid
+  validate: true
+  split_complex_diagrams: true
+  c4:
+    context: true
+    container: true
+    component: true
+    code: false
+  sequence: true
+  activity: true
+  flowchart: true
+  class: true
+  state: true
+  entity_relationship: true
+  dependency: true
+  infrastructure: true
+  deployment: true
+  messaging: true
+  data_flow: true
+
+audit:
+  enabled: true
+  scoring: true
+  documentation: true
+  architecture: true
+  code_quality: true
+  testing: true
+  security: true
+  performance: true
+  database: true
+  resilience: true
+  observability: true
+  devops: true
+  dependencies: true
+  developer_experience: true
+  sustainability: true
+  business: true
+  accessibility: true
+  ci_cd: true
+  git_history: true
+  build: true
+  compilation_warnings: true
+  code_structure: true
+  dependency_freshness: true
+  quality_metrics: true
+  hotspots: true
+  eco_design: true
+  weights:
+    documentation: 1
+    architecture: 1
+    code_quality: 1
+    testing: 1
+    security: 1
+    performance: 1
+    database: 1
+    resilience: 1
+    observability: 1
+    devops: 1
+    dependencies: 1
+    developer_experience: 1
+    sustainability: 1
+    business: 1
+    accessibility: 1
+    ci_cd: 1
+    git_history: 1
+    build: 1
+    compilation_warnings: 1
+    code_structure: 1
+    dependency_freshness: 1
+    quality_metrics: 1
+    hotspots: 1
+    eco_design: 1
+
+scoring:
+  minimum_coverage: 0.5
+  rounding_precision: 2
+  grades:
+    A: 90
+    B: 80
+    C: 70
+    D: 60
+    E: 50
+    F: 0
+
+analysis:
+  depth: deep
+  incremental: true
+  evidence_required: true
+  preserve_manual_changes: true
+  batch_size: 200
+  max_file_size_kb: 1024
+  follow_symlinks: false
+
+incremental:
+  state_directory: .outside-in
+  baseline: auto
+  full_analysis_when_untrusted: true
+  compare_audits: true
+
+evidence:
+  include_commit: true
+  include_line_numbers: true
+  minimum_confidence: medium
+  redact_sensitive_values: true
+  allow_external_sources: false
+
+templates:
+  directory: auto
+  overrides: {}
+
+instructions: []
+
+ignore:
+  - node_modules
+  - dist
+  - build
+  - vendor
+  - coverage
+  - .git
+  - .outside-in/cache
