@@ -128,7 +128,7 @@ Node/TypeScript; não é um mockup. O exemplo completo em
 [Markdown, HTML offline e PDF](examples/generated/node-typescript/) está
 versionado no projeto.
 
-![Resumo executivo Outside-In gerado](examples/generated/node-typescript/report-preview.png)
+![Resumo executivo Outside-In gerado](examples/generated/node-typescript/docs/discovery-html/report-preview.png)
 
 ## Limites atuais
 

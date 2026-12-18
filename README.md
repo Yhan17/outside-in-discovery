@@ -148,7 +148,7 @@ Node/TypeScript fixture; it is not a mockup. The complete
 [Markdown, offline HTML, and PDF example](examples/generated/node-typescript/)
 is versioned with the project.
 
-![Generated Outside-In executive summary](examples/generated/node-typescript/report-preview.png)
+![Generated Outside-In executive summary](examples/generated/node-typescript/docs/discovery-html/report-preview.png)
 
 ## Current boundaries
 
