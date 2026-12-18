@@ -9,5 +9,6 @@ Thumbs.db
 .vscode/
 .outside-in/work/
 .outside-in/proposals/
-docs/discovery/
-!​examples/generated/docs/discovery/
+/docs/discovery/
+/docs/discovery-html/
+/work/

@@ -12,7 +12,7 @@
     "outside-in-discovery": "dist/src/cli.js"
   },
   "files": [
-    "dist",
+    "dist/src",
     "content",
     "schemas",
     "README.md",
@@ -24,10 +24,11 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "pnpm run typecheck && node scripts/check-content.mjs",
-    "test": "pnpm run build && node --test dist/tests",
-    "test:unit": "pnpm run build && node --test dist/tests/unit",
+    "test": "pnpm run build && node --test \"dist/tests/**/*.test.js\"",
+    "test:unit": "pnpm run build && node --test \"dist/tests/unit/**/*.test.js\"",
     "validate": "pnpm run lint && pnpm run test",
     "dev": "node --enable-source-maps dist/src/cli.js",
+    "prepack": "pnpm run build",
     "pack:check": "pnpm pack --pack-destination .outside-in-pack"
   },
   "dependencies": {
